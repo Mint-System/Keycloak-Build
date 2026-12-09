@@ -1,0 +1,10 @@
+# Taskfile
+tmp
+prompt.md
+.env
+
+# Zensical
+.venv
+site
+
+# Project
