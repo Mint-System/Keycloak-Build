@@ -10,6 +10,9 @@ help-table() {
     rows+=("===Docker===| | ")
     rows+=("login-docker|[user][token]|Run Docker login and create docker config.")
     rows+=("build-image|[output]|Build Docker image with buildx.")
+    rows+=("start|[name]|Start docker containers.")
+    rows+=("stop|[name]|Stop docker containers.")
+    rows+=("remove|[name]|Remove docker containers and volumes.")
     rows+=("===Zensical===| | ")
     rows+=("init-zensical-docs||Initialize Zensical documentation build deps.")
     rows+=("dev-zensical-docs||Run Zensical development server.")
@@ -95,6 +98,43 @@ if [[ -d "$HOME/taskfile.build/bin" ]]; then
         fi
     done
 fi
+
+# Set env vars
+
+if [[ -f ".env" ]]; then
+    export $(grep -v '^#' .env | xargs)
+fi
+
+# Docker commands
+
+start() {
+    if [[ -z "$1" || "$1" == *keycloak* ]]; then
+        docker compose up -d keycloak
+        echo "Open http://localhost:8080 url in your browser."
+        open-url http://localhost:8080
+    fi
+
+    if [[ "$1" == *postgres* ]]; then
+        docker compose up -d postgres
+        echo "Connect to postgres://localhost:5433"
+    fi
+}
+
+stop() {
+    if [[ -z "$1" ]]; then
+        docker compose stop
+    else
+        docker compose stop "$1"
+    fi
+}
+
+remove() {
+    if [[ -z "$1" ]]; then
+        docker compose down -v
+    else
+        docker compose rm -f -s -v "$1"
+    fi
+}
 
 if [[ "$1" == *","* ]]; then
     # Split comma-separated commands

@@ -6,5 +6,11 @@ prompt.md
 # Zensical
 .venv
 site
+.cache
 
-# Project
+# Obsidian
+.obsidian/workspace.json
+
+# Keycloak
+realm/*.json
+!realm/example-realm.json

@@ -18,7 +18,26 @@ This section outlines the universal rules and expectations for any LLM agent wor
 
 ## Project
 
-@Clanker document the structure of this project in this section.
+This project runs a Keycloak container for local development.
+
+| Path | Description |
+|------|-------------|
+| `compose.yml` | Keycloak and Postgres services. Keycloak imports the realm files from `realm/`. |
+| `.env` | Local container configuration, ignored by git. Template in `.env.template`. |
+| `./task` | Task commands: `start`, `stop`, `remove` and the Zensical docs commands. |
+| `docs/` | Zensical documentation source, deployed to <https://keycloak.build>. |
+| `zensical.toml` | Zensical project configuration. |
+| `logo.png`, `docs/icon.png` | Project logo and site icon. |
+
+Environment defaults: Keycloak `quay.io/keycloak/keycloak:26.4.7` on port `8080` (management `9000`), Postgres `16-alpine` on port `5433`, admin `admin`/`admin`.
+
+## Environment
+
+## Conventions
+
+- Container environment variables are declared in `.env.template` and exported by the `./task` script.
+- Ports are bound to `127.0.0.1` only.
+- Product documentation goes to `docs/`, the README is the project entry point.
 
 ## Environment
 
@@ -115,5 +134,8 @@ When creating temporary files and scripts, use the `./tmp` directory.
 
 ## Conventions
 
-@Clanker document project specific coding conventions in this section.
+- Container environment variables are declared in `.env.template` and exported by the `./task` script.
+- Ports are bound to `127.0.0.1` only.
+- Product documentation goes to `docs/`, the README is the project entry point.
+
 
