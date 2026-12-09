@@ -1,17 +1,17 @@
 ---
-commit_ref:
+commit_ref: eeabc3d5fe987bf538a5d07468595d9c1c7a1fb9
 title: "Setup Docker compose project for Keycloak"
 author: "Janik von Rotz <login@janikvonrotz.ch>"
-session_id:
+session_id: 01a25b86-c830-720a-86c7-5896eab4345d
 action: execute
-state: draft
-date_completed: YYYY-MM-DD
-harness:
-provider:
-model:
-sandbox:
-input_tokens:
-output_tokens:
+state: completed
+date_completed: 2026-12-09
+harness: Pi
+provider: mistral
+model: deepseek-v4-1-flash-1017
+sandbox: none
+input_tokens: 93128
+output_tokens: 18177
 ---
 
 # Setup Docker compose project for Keycloak
@@ -42,6 +42,14 @@ Do not add the Vercel badge.
 
 ## Worklog
 
-@Clanker Add a summary here once the task has been completed.
+Set up the project like `~/Nextcloud-Build`:
+
+- `compose.yml` with Keycloak `quay.io/keycloak/keycloak:26.4.7` (start-dev, bootstrapped admin, Postgres backend, health endpoint) and Postgres `16-alpine`. Ports bound to `127.0.0.1`, management port `9000` exposes `/health/ready`.
+- `.env.template` with the container config; `.env` is git-ignored.
+- `./task` imports the global taskfile commands, exports `.env` and implements `start` (optional `postgres`), `stop` (optional container) and `remove` (optional container).
+- Zensical docs (`zensical.toml`, `docs/index.md`, `docs/usage.md`, icon and favicon) instead of Vuepress.
+- Docs theme aligned with the updated `~/Nextcloud-Build`: header tabs, Mint System nav button (`docs/stylesheets/style.css`), Plausible analytics (`docs/javascripts/extra.js`), SVG logo and Matrix badge.
+- Keycloak logo at `logo.png`, referenced at the top of `README.md`. No Vercel badge.
+- Verified the user workflow: `start` → Keycloak answers on `:8080` with health `UP` and admin login `admin`/`admin` → `stop` → `start` (data preserved) → `remove` (containers and volume gone). `build-zensical-docs` builds without issues.
 
 @Clanker If author confirms results set frontmatter state to completed, otherwise to aborted. Update date, harness, sandbox, provider and model. If you have access to session info update token count. Finally, update the changelog with the most important changes.
