@@ -37,3 +37,7 @@ services:
       - postgres-data:/var/lib/postgresql/data
 volumes:
   postgres-data:
+networks:
+  default:
+    name: "${CONTAINER_NETWORK}"
+    external: true

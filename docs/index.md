@@ -11,6 +11,7 @@ This project provides a highly opinionated way to run Keycloak locally.
 - 🔑 **Admin Access**: Log in with a preconfigured bootstrap admin.
 - 📦 **Realm Import**: Declare realms in the `realm` folder and import them on startup.
 - 💻 **Keycloak CLI**: Run `kcadm.sh` and `kc.sh` commands inside the container.
+- 🔗 **Odoo SSO demo**: An htmx app that logs in via Keycloak and reads data from Odoo.
 
 ## Usage
 
@@ -42,3 +43,16 @@ task remove
 ```
 
 See [Usage](usage.md) for details.
+
+## Odoo SSO demo
+
+The `app` folder contains an htmx application that authenticates against Keycloak and reads data from Odoo. It runs on <http://localhost:3000> and requires the Odoo project in `~/Odoo-Build`.
+
+```bash
+./task init-app     # provisions realm Customer, client ocad-app and the Odoo link
+./task start-app    # starts the app on http://localhost:3000
+```
+
+Log in with `demo` / `demo`.
+
+See [Usage](usage.md#odoo-sso-demo) for the details.

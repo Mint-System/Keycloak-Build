@@ -2,6 +2,8 @@
 tmp
 prompt.md
 .env
+# App secrets written by ./task setup-demo
+secrets.env
 
 # Zensical
 .venv
@@ -14,3 +16,7 @@ site
 # Keycloak
 realm/*.json
 !realm/example-realm.json
+
+# Python
+__pycache__
+*.pyc

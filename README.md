@@ -56,6 +56,17 @@ Remove the containers and the Postgres volume.
 task remove
 ```
 
+**Odoo SSO demo**
+
+The `app` folder contains an htmx app that logs in via Keycloak and reads data from Odoo (requires the Odoo project in `~/Odoo-Build`).
+
+```bash
+./task init-app
+task start-app
+```
+
+Open <http://localhost:3000> and log in with `demo` / `demo`.
+
 See `task help` or [docs/usage.md](./docs/usage.md) for details about the project commands.
 
 ## Documentation

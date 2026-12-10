@@ -13,6 +13,11 @@ help-table() {
     rows+=("start|[name]|Start docker containers.")
     rows+=("stop|[name]|Stop docker containers.")
     rows+=("remove|[name]|Remove docker containers and volumes.")
+    rows+=("===Demo App===| | ")
+    rows+=("init-app||Initialize the app runtime dependencies.")
+    rows+=("setup-demo||Run the setup notebook for Keycloak and Odoo.")
+    rows+=("start-app||Start the demo app and open the browser.")
+    rows+=("stop-app||Stop the demo app.")
     rows+=("===Zensical===| | ")
     rows+=("init-zensical-docs||Initialize Zensical documentation build deps.")
     rows+=("dev-zensical-docs||Run Zensical development server.")
@@ -90,6 +95,49 @@ help() {
     echo
 }
 
+# Demo app commands
+
+init-app() {
+    activate-venv
+    uv pip install nbformat nbclient ipykernel papermill
+    echo "Create the app keys in .env from the notebook. Running setup-demo..."
+    setup-demo
+}
+
+setup-demo() {
+    activate-venv
+    papermill proc/setup_keycloak_odoo_demo.ipynb tmp/setup_demo.ipynb --kernel python3
+    echo "Run './task start-app' to open the app."
+}
+
+start-app() {
+    if [[ ! -f ".env" ]]; then
+        echo ".env is missing. Run './task setup-demo' first."
+        exit 1
+    fi
+
+    stop-app > /dev/null 2>&1 || true
+    mkdir -p tmp
+
+    load-dotenv .
+
+    nohup python3 app/server.py > tmp/app.log 2>&1 &
+    echo $! > tmp/app.pid
+    echo "App started on http://localhost:3000 (log: tmp/app.log)"
+    sleep 1
+    open-url http://localhost:3000
+}
+
+stop-app() {
+    if [[ -f "tmp/app.pid" ]]; then
+        kill "$(cat tmp/app.pid)" 2> /dev/null || true
+        rm -f tmp/app.pid
+        echo "App stopped."
+    else
+        echo "App is not running."
+    fi
+}
+
 if [[ -d "$HOME/taskfile.build/bin" ]]; then
     for file in "$HOME/taskfile.build/bin/"*; do
         if [[ -f "$file" && -x "$file" ]]; then
@@ -102,7 +150,7 @@ fi
 # Set env vars
 
 if [[ -f ".env" ]]; then
-    export $(grep -v '^#' .env | xargs)
+    load-dotenv .
 fi
 
 # Docker commands

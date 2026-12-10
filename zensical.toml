@@ -16,6 +16,7 @@ site_dir = "site"
 nav = [
   { "Home" = "index.md" },
   { "Usage" = "usage.md" },
+  { "Guides" = [ { "Demo App" = "guides/demo-app.md" } ] },
   { "Mint System GmbH" = "https://www.mint-system.ch/" },
 ]
 
