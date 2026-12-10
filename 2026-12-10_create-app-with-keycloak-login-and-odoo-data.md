@@ -1,17 +1,17 @@
 ---
-commit_ref:
+commit_ref: 21234fb2cfde3881e0ef363ca21c15d9b19215c2
 title: "Create app with Keycloak login and Odoo data"
 author: "Janik von Rotz <login@janikvonrotz.ch>"
-session_id:
+session_id: 01a25ee0-de2c-74c6-86a8-2c18b5cb66f6
 action: execute
-state: draft
-date_completed: YYYY-MM-DD
-harness:
-provider:
-model:
-sandbox:
-input_tokens:
-output_tokens:
+state: completed
+date_completed: 2026-12-10
+harness: Pi
+provider: mistral
+model: deepseek-v4-1-flash-1017
+sandbox: none
+input_tokens: 494413
+output_tokens: 125433
 ---
 
 # Create app with Keycloak login and Odoo data
@@ -48,7 +48,7 @@ Use `admin:admin` to log into <http://localhost:8080/admin/>
 
 ### Setup realm
 
-Create a Keycloak realm "OCAD" with the user `demo`.
+Create a Keycloak realm "OCAD" with the user `demo` (renamed to `Customer`).
 
 ### Init app
 
@@ -82,12 +82,39 @@ Everything necessary for the app to make the connection.
 
 Add a command `task start-app` that launches the app and uses `open-url` to open the browser / app url.
 
+### Env
+
 ### Testing
 
 I will test the login flow with the `demo` user and check if the user data is read from Odoo.
 
+### Docs
+
+Create `docs/guides/demo-app.md` that showcases the app and the login workflow. It refers to https://odoo.build/ for the Odoo container. 
+
 ## Worklog
 
-@Clanker Add a summary here once the task has been completed.
+### Summary
+
+Built the htmx app in `app/server.py` with the Keycloak authorization code flow and PKCE, a signed cookie session and an Odoo JSON-RPC client. It lists the Odoo companies on <http://localhost:3000>.
+
+Added the Odoo module `~/Odoo-Build/addons/server_auth/auth_keycloak_session`. It validates the Keycloak access token against the JWKS (RS256, `iss`, `exp`, `aud`/`azp`), matches the `sub` to the Odoo user and returns a `session_id` cookie. The route `POST /keycloak/session` is used by the app.
+
+Added `proc/setup_demo.py` and the notebook `proc/setup_keycloak_odoo_demo.ipynb`. They provision the realm `Customer`, the user `demo` / `demo`, the clients `ocad-app` and `ocad-odoo`, the OAuth provider and the link to the Odoo user. Both are idempotent.
+
+Added the task commands `init-app`, `setup-demo`, `start-app` and `stop-app`. `setup-demo` runs the notebook with papermill.
+
+### Findings
+
+- Odoo resolves the database from the session cookie. The exchange happens before a session exists, so the request must be served without a database. Odoo only serves those requests from server-wide modules, therefore `auth_keycloak_session` is added to `SERVER_WIDE_MODULES` and the container is re-created. The setup does this.
+- Keycloak publishes on `127.0.0.1`, so Keycloak joins the Odoo Docker network `odoo-build_default` and Odoo fetches the JWKS from `http://keycloak:8080`. The network is declared external, so Odoo must start first. The token issuer stays `http://localhost:8080`.
+- The legacy `/jsonrpc` endpoint is gone in Odoo 18. The app uses `/web/dataset/call_kw`.
+- The app styling mirrors the Zensical theme of the docs. Font sizes inherit from the body.
+
+### Verification
+
+`tmp/browser_sim.py` drives the full flow: login, callback, 9 partners read from Odoo, logout. The run was repeated from scratch (containers removed, database initialized, module installed, realm created). The notebook runs clean with papermill and the docs build with Zensical.
+
+Confirmed by the author.
 
 @Clanker If author confirms results set frontmatter state to completed, otherwise to aborted. Update date, harness, sandbox, provider and model. If you have access to session info update token count. Finally, update the changelog with the most important changes.
